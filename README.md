@@ -414,6 +414,8 @@ For full unit tests and end-to-end containerized integration tests (Testcontaine
 ./mvnw clean verify
 ```
 
+The integration tests need a running Docker® daemon and nothing else: they start PostgreSQL® and Apache Fineract® themselves and load the plugin built from your checkout. The [Tests workflow](.github/workflows/tests.yml) runs the unit and the integration tests on every pull request.
+
 To format and check compliance with Spotless style guidelines:
 
 ```bash
