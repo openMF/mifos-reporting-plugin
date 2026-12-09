@@ -139,6 +139,25 @@ public abstract class BirtIntegrationTestBase {
         }
     }
 
+    /**
+     * The {@code uid:gid} that owns the working directory, which is the user running the build.
+     *
+     * <p>The image runs Apache Fineract as {@code nobody}, and the plugin stores an uploaded design
+     * readable by its owner only. Written by {@code nobody} into the bind-mounted reports directory,
+     * a design can be neither read back by the tests nor removed by {@code mvn clean}. Running the
+     * container as the build's own user avoids both.
+     *
+     * @return the owner, or {@code null} where the file system has no such notion (Windows)
+     */
+    private static String hostUser() {
+        try {
+            Path workDir = Paths.get("").toAbsolutePath();
+            return Files.getAttribute(workDir, "unix:uid") + ":" + Files.getAttribute(workDir, "unix:gid");
+        } catch (IOException | UnsupportedOperationException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     private static GenericContainer<?> buildFineract() {
         String image = System.getProperty("fineract.it.image", "apache/fineract:develop");
 
@@ -178,6 +197,10 @@ public abstract class BirtIntegrationTestBase {
 
         // 5. Emulate Jib's classpath modification scheme to mount dependencies cleanly
         fineract.withCreateContainerCmdModifier(cmd -> {
+            String hostUser = hostUser();
+            if (hostUser != null) {
+                cmd.withUser(hostUser);
+            }
             cmd.withEntrypoint(
                     "sh",
                     "-c",
