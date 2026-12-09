@@ -10,6 +10,10 @@ on:
     branches: [ "develop" ]
   push:
     branches: [ "develop" ]
+  # Nightly, because the integration tests run against the moving apache/fineract:develop
+  # image: a change there can break the plugin without any commit in this repository.
+  schedule:
+    - cron: '30 2 * * *'
   workflow_dispatch:
 
 permissions:
@@ -22,6 +26,8 @@ concurrency:
 jobs:
   unit-tests:
     name: Unit tests
+    # Forks do not need the nightly run.
+    if: ${{ github.event_name != 'schedule' || github.repository == 'openMF/mifos-reporting-plugin' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -54,6 +60,8 @@ jobs:
 
   integration-tests:
     name: Integration tests
+    # Forks do not need the nightly run.
+    if: ${{ github.event_name != 'schedule' || github.repository == 'openMF/mifos-reporting-plugin' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
