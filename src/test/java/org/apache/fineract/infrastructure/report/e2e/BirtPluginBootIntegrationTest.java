@@ -4,10 +4,11 @@
  * <p>This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
  * of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-package org.apache.fineract.infrastructure.report.integration;
+package org.apache.fineract.infrastructure.report.e2e;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 
 import io.restassured.RestAssured;
 import io.restassured.config.SSLConfig;
@@ -36,5 +37,21 @@ class BirtPluginBootIntegrationTest extends BirtIntegrationTestBase {
                 .then()
                 .statusCode(200)
                 .body("status", equalTo("UP"));
+    }
+
+    /**
+     * Apache Fineract offers the report types of the reporting plugins it has loaded. Without BIRT
+     * in that list an administrator cannot create a BIRT report through the API or the web app.
+     */
+    @Test
+    @DisplayName("The BIRT plugin registers the BIRT report type in Apache Fineract")
+    void birtIsAnAllowedReportType() {
+
+        given().spec(FineractApi.superUser())
+                .when()
+                .get(FineractApi.API + "/reports/template")
+                .then()
+                .statusCode(200)
+                .body("allowedReportTypes", hasItem("BIRT"));
     }
 }

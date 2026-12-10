@@ -4,7 +4,7 @@
  * <p>This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
  * of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-package org.apache.fineract.infrastructure.report.integration;
+package org.apache.fineract.infrastructure.report.e2e;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,7 +81,7 @@ public class BirtMigrationPipelineIntegrationTest extends BirtIntegrationTestBas
 
     @ParameterizedTest(name = "[{index}] Validating Report: {0}")
     @MethodSource("provideMigratedReports")
-    @DisplayName("Should successfully execute migrated report via REST API")
+    @DisplayName("MIG-03: Should successfully execute migrated report via REST API")
     void shouldExecuteMigratedReportSuccessfully(String reportName) {
         LOG.info("Triggering E2E validation for migrated report: {}", reportName);
 

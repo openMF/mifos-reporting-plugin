@@ -263,6 +263,13 @@
                     <artifactId>testcontainers</artifactId>
                     <scope>test</scope>
                 </dependency>
+                <!-- Reads the text of rendered PDFs in tests; matches the fontbox the BIRT engine brings in -->
+                <dependency>
+                    <groupId>org.apache.pdfbox</groupId>
+                    <artifactId>pdfbox</artifactId>
+                    <version>3.0.3</version>
+                    <scope>test</scope>
+                </dependency>
 
                 <!-- REST Assured is no longer managed by Spring Boot 4 -->
                 <dependency>

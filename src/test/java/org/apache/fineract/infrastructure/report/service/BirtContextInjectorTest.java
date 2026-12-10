@@ -42,7 +42,7 @@ class BirtContextInjectorTest {
     private BirtContextInjector injector;
 
     @Test
-    @DisplayName("Should successfully inject user hierarchy and userid into task as strings")
+    @DisplayName("PRM-09: Should successfully inject user hierarchy and userid into task as strings")
     void shouldInjectContextSuccessfully() {
         AppUser mockUser = mock(AppUser.class, RETURNS_DEEP_STUBS);
         FineractPlatformTenant mockTenant = mock(FineractPlatformTenant.class);

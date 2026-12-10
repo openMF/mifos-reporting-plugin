@@ -81,7 +81,7 @@ class BirtParameterMapperTest {
     }
 
     @Test
-    @DisplayName("Should collect ALL missing required parameters and throw a single detailed exception")
+    @DisplayName("PRM-06: Should collect ALL missing required parameters and throw a single detailed exception")
     void shouldThrowWithAllMissingRequiredParameters() throws Exception {
         when(runTask.getReportRunnable()).thenReturn(reportRunnable);
         when(reportEngine.createGetParameterDefinitionTask(reportRunnable)).thenReturn(paramTask);
@@ -181,7 +181,7 @@ class BirtParameterMapperTest {
     }
 
     @Test
-    @DisplayName("Should throw when a single required parameter is missing")
+    @DisplayName("PRM-06: Should throw when a single required parameter is missing")
     void shouldThrowExceptionWhenSingleRequiredParameterMissing() throws Exception {
         when(runTask.getReportRunnable()).thenReturn(reportRunnable);
         when(reportEngine.createGetParameterDefinitionTask(reportRunnable)).thenReturn(paramTask);

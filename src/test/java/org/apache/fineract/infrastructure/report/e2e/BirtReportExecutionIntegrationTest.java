@@ -4,7 +4,7 @@
  * <p>This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy
  * of the MPL was not distributed with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-package org.apache.fineract.infrastructure.report.integration;
+package org.apache.fineract.infrastructure.report.e2e;
 
 import static io.restassured.RestAssured.given;
 
@@ -52,7 +52,7 @@ public class BirtReportExecutionIntegrationTest extends BirtIntegrationTestBase 
         "XLS, application/vnd.ms-excel",
         "XLSX, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     })
-    @DisplayName("Should successfully stream Integration Test Report in all formats")
+    @DisplayName("FMT-01…FMT-06: Should successfully stream Integration Test Report in all formats")
     void shouldStreamReportInAllFormatsSuccessfully(String outputType, String expectedContentType) {
 
         // Testcontainers maps Fineract's internal 8443 port to a random available host port
