@@ -44,7 +44,7 @@ class MigrationOrchestratorTest {
     }
 
     @Test
-    @DisplayName("Should successfully migrate a nested .prpt archive and output a .rptdesign file")
+    @DisplayName("MIG-01: Should successfully migrate a nested .prpt archive and output a .rptdesign file")
     void shouldMigrateValidNestedReport(@TempDir Path tempSource, @TempDir Path tempTarget) throws Exception {
         Path nestedDir = Files.createDirectories(tempSource.resolve("categoryA").resolve("legacy"));
         Path mockPrpt = nestedDir.resolve("mock_report.prpt");

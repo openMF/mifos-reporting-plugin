@@ -57,7 +57,7 @@ class BirtSqlDialectInterpolatorTest {
     }
 
     @Test
-    @DisplayName("Should translate MySQL functions to PostgreSQL syntax")
+    @DisplayName("DB-03: Should translate MySQL functions to PostgreSQL syntax")
     void shouldTranslateForPostgres() throws Exception {
         // Simulate Fineract running on PostgreSQL
         when(metaData.getDatabaseProductName()).thenReturn("PostgreSQL");

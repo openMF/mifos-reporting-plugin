@@ -189,7 +189,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should throw exception for invalid output type")
+    @DisplayName("FMT-09: Should throw exception for invalid output type")
     void shouldThrowWhenOutputTypeIsInvalid() {
         PlatformDataIntegrityException ex = assertThrows(
                 PlatformDataIntegrityException.class, () -> service.processRequest("sample", queryParams("INVALID")));
@@ -206,7 +206,7 @@ class BirtReportingProcessServiceImplTest {
         "CSV, text/csv",
         "XML, application/xml"
     })
-    @DisplayName("Should support all major export formats via streaming")
+    @DisplayName("FMT-01…FMT-06: Should support all major export formats via streaming")
     void shouldSupportAllExportFormats(String outputType, String expectedMimeType) throws Exception {
         IReportRunnable design = mock(IReportRunnable.class);
         ReportDesignHandle designHandle = mock(ReportDesignHandle.class);
@@ -247,7 +247,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should preserve specific exception when report file is not found")
+    @DisplayName("PRM-12: Should preserve specific exception when report file is not found")
     void shouldThrowWhenReportFileNotFound() {
         when(reportExecutionFactory.createExecutionRunnable(anyString(), any()))
                 .thenThrow(
@@ -262,7 +262,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should propagate missing required parameter exception without re-wrapping")
+    @DisplayName("PRM-06: Should propagate missing required parameter exception without re-wrapping")
     void shouldPropagateMissingParameterException() throws Exception {
         IReportRunnable design = mock(IReportRunnable.class);
         ReportDesignHandle designHandle = mock(ReportDesignHandle.class);
@@ -350,7 +350,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should default to HTML when output type is missing")
+    @DisplayName("FMT-03: Should default to HTML when output type is missing")
     void shouldDefaultToHtmlWhenOutputTypeIsMissing() throws Exception {
         IReportRunnable design = mock(IReportRunnable.class);
         ReportDesignHandle designHandle = mock(ReportDesignHandle.class);
@@ -410,7 +410,7 @@ class BirtReportingProcessServiceImplTest {
      * a no-op into an outage for stored report mailing jobs that still carry {@code R_userhierarchy}.
      */
     @Test
-    @DisplayName("Should drop client-supplied server-managed parameters, whatever their casing")
+    @DisplayName("PRM-09: Should drop client-supplied server-managed parameters, whatever their casing")
     void shouldDropClientSuppliedServerManagedParameters() {
         MultivaluedMap<String, String> params = new MultivaluedHashMap<>();
         params.add("R_userid", "1");
@@ -423,7 +423,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should verify the report grant before anything is loaded or executed")
+    @DisplayName("SEC-04: Should verify the report grant before anything is loaded or executed")
     void shouldCheckPermissionBeforeExecuting() {
         doThrow(new PlatformDataIntegrityException("error.denied", "denied"))
                 .when(reportSecurityService)
@@ -486,7 +486,7 @@ class BirtReportingProcessServiceImplTest {
     }
 
     @Test
-    @DisplayName("Should apply the server-derived user context after the client parameters")
+    @DisplayName("PRM-09: Should apply the server-derived user context after the client parameters")
     void shouldInjectServerContextAfterClientParameters() throws Exception {
         IReportRunnable design = mock(IReportRunnable.class);
         ReportDesignHandle designHandle = mock(ReportDesignHandle.class);

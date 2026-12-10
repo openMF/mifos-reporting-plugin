@@ -80,7 +80,7 @@ public class BirtReadOnlyPrincipalIntegrationTest extends BirtIntegrationTestBas
 
     @Test
     @Order(1)
-    @DisplayName("Should render a shipped report through the SELECT-only principal")
+    @DisplayName("RO-02: Should render a shipped report through the SELECT-only principal")
     void shouldRenderReportAsReadOnlyPrincipal() {
         runReport().then().statusCode(200).contentType("text/csv");
     }
@@ -95,7 +95,7 @@ public class BirtReadOnlyPrincipalIntegrationTest extends BirtIntegrationTestBas
      */
     @Test
     @Order(2)
-    @DisplayName("The report runs under the configured principal's privileges, not the tenant's")
+    @DisplayName("RO-02: The report runs under the configured principal's privileges, not the tenant's")
     void reportUsesTheConfiguredPrincipalsPrivileges() {
         run("fineract_default", "REVOKE SELECT ON " + REPORT_TABLE + " FROM " + READ_ONLY_USER + ";");
         try {
@@ -112,7 +112,7 @@ public class BirtReadOnlyPrincipalIntegrationTest extends BirtIntegrationTestBas
     /** Proves the principal the report ran as is genuinely unable to write. */
     @Test
     @Order(3)
-    @DisplayName("The configured principal is refused every write by the database")
+    @DisplayName("RO-02: The configured principal is refused every write by the database")
     void configuredPrincipalCannotWrite() {
         final Container.ExecResult result = execPostgres(
                 "psql",

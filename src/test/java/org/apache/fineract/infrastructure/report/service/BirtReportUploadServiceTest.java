@@ -98,7 +98,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("Stores a valid design in the authenticated tenant's directory")
+    @DisplayName("UPL-01: Stores a valid design in the authenticated tenant's directory")
     void storesValidDesign() throws Exception {
         BirtReportFileUploadData result = uploadService.upload(DESIGN_FILE, stream(DESIGN_XML));
 
@@ -111,7 +111,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("Tenant B's upload leaves Tenant A's design of the same name untouched")
+    @DisplayName("TEN-02: Tenant B's upload leaves Tenant A's design of the same name untouched")
     void tenantsDoNotOverwriteEachOther() throws Exception {
         uploadService.upload(DESIGN_FILE, stream(DESIGN_XML));
 
@@ -124,7 +124,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("Re-uploading the same name replaces the design and says so")
+    @DisplayName("UPL-02: Re-uploading the same name replaces the design and says so")
     void overwritesAnExistingDesign() throws Exception {
         uploadService.upload(DESIGN_FILE, stream(DESIGN_XML));
 
@@ -151,7 +151,7 @@ class BirtReportUploadServiceTest {
                 ".rptdesign",
                 "report.rptdesign.exe"
             })
-    @DisplayName("Only .rptdesign is accepted")
+    @DisplayName("UPL-05: Only .rptdesign is accepted")
     void rejectsOtherExtensions(String fileName) {
         assertThrows(
                 PlatformApiDataValidationException.class, () -> uploadService.upload(fileName, stream(DESIGN_XML)));
@@ -166,7 +166,7 @@ class BirtReportUploadServiceTest {
                 "nested\\escaped.rptdesign",
                 "/etc/escaped.rptdesign"
             })
-    @DisplayName("A file name carrying a path is rejected and nothing is written")
+    @DisplayName("UPL-07: A file name carrying a path is rejected and nothing is written")
     void rejectsPathTraversal(String fileName) throws Exception {
         assertThrows(
                 PlatformApiDataValidationException.class, () -> uploadService.upload(fileName, stream(DESIGN_XML)));
@@ -177,7 +177,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("A file that is not a BIRT design is rejected")
+    @DisplayName("UPL-09: A file that is not a BIRT design is rejected")
     void rejectsContentThatIsNotADesign() {
         assertThrows(
                 PlatformApiDataValidationException.class,
@@ -189,7 +189,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("A design declaring a doctype is rejected rather than resolved")
+    @DisplayName("UPL-08: A design declaring a doctype is rejected rather than resolved")
     void rejectsDoctypeDeclarations() {
         String withDoctype = "<?xml version=\"1.0\"?><!DOCTYPE report [<!ENTITY x SYSTEM \"file:///etc/passwd\">]>"
                 + "<report xmlns=\"http://www.eclipse.org/birt/2005/design\"><body>&x;</body></report>";
@@ -199,13 +199,13 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("An empty file is rejected")
+    @DisplayName("UPL-10: An empty file is rejected")
     void rejectsAnEmptyFile() {
         assertThrows(PlatformApiDataValidationException.class, () -> uploadService.upload(DESIGN_FILE, stream("")));
     }
 
     @Test
-    @DisplayName("A design over the size limit is rejected on what is read, not on a declared length")
+    @DisplayName("UPL-06: A design over the size limit is rejected on what is read, not on a declared length")
     void rejectsAnOversizedDesign() {
         String oversized = "<report>" + "x".repeat((int) BirtReportUploadService.MAX_DESIGN_SIZE_BYTES) + "</report>";
 
@@ -215,7 +215,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("A user without CREATE_REPORT is refused before the file is read")
+    @DisplayName("UPL-04: A user without CREATE_REPORT is refused before the file is read")
     void refusesAnUnauthorisedUser() {
         doThrow(new NoAuthorizationException("The authenticated user does not have the CREATE_REPORT permission."))
                 .when(reportSecurityService)
@@ -226,7 +226,7 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("Authorization is checked before anything else")
+    @DisplayName("UPL-04: Authorization is checked before anything else")
     void checksAuthorizationFirst() {
         doThrow(new NoAuthorizationException("nope"))
                 .when(reportSecurityService)
@@ -261,14 +261,14 @@ class BirtReportUploadServiceTest {
     }
 
     @Test
-    @DisplayName("Nothing is written when the file name is missing")
+    @DisplayName("UPL-10: Nothing is written when the file name is missing")
     void rejectsAMissingFileName() {
         assertThrows(PlatformApiDataValidationException.class, () -> uploadService.upload(null, stream(DESIGN_XML)));
         verify(reportSecurityService).checkCreateReportPermission();
     }
 
     @Test
-    @DisplayName("Nothing is written when no file part is present")
+    @DisplayName("UPL-10: Nothing is written when no file part is present")
     void rejectsAMissingFile() {
         assertThrows(PlatformApiDataValidationException.class, () -> uploadService.upload(DESIGN_FILE, null));
         assertFalse(Files.exists(designIn(TENANT_A)));
