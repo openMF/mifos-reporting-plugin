@@ -45,7 +45,7 @@ class ReportSecurityServiceTest {
     }
 
     @Test
-    @DisplayName("Should allow execution when the authenticated user is granted the report")
+    @DisplayName("SEC-02: Should allow execution when the authenticated user is granted the report")
     void shouldAllowExecutionWhenUserIsGrantedTheReport() {
         when(authenticatedUser.hasNotPermissionForReport(REPORT_NAME)).thenReturn(false);
 
@@ -54,7 +54,7 @@ class ReportSecurityServiceTest {
     }
 
     @Test
-    @DisplayName("Should reject execution when the authenticated user is not granted the report")
+    @DisplayName("SEC-04: Should reject execution when the authenticated user is not granted the report")
     void shouldRejectExecutionWhenUserIsNotGrantedTheReport() {
         when(authenticatedUser.hasNotPermissionForReport(REPORT_NAME)).thenReturn(true);
 
@@ -68,7 +68,7 @@ class ReportSecurityServiceTest {
      * reach another by name.
      */
     @Test
-    @DisplayName("Should check the grant for the report being executed, not a generic one")
+    @DisplayName("SEC-05: Should check the grant for the report being executed, not a generic one")
     void shouldCheckTheGrantForTheRequestedReport() {
         when(authenticatedUser.hasNotPermissionForReport("Other_Report")).thenReturn(true);
 
@@ -78,7 +78,7 @@ class ReportSecurityServiceTest {
     }
 
     @Test
-    @DisplayName("Should allow an upload when the authenticated user is granted CREATE_REPORT")
+    @DisplayName("UPL-04: Should allow an upload when the authenticated user is granted CREATE_REPORT")
     void shouldAllowUploadWhenUserIsGrantedCreateReport() {
         assertThatCode(() -> reportSecurityService.checkCreateReportPermission())
                 .doesNotThrowAnyException();
@@ -87,7 +87,7 @@ class ReportSecurityServiceTest {
     }
 
     @Test
-    @DisplayName("Should reject an upload when the authenticated user is not granted CREATE_REPORT")
+    @DisplayName("UPL-04: Should reject an upload when the authenticated user is not granted CREATE_REPORT")
     void shouldRejectUploadWhenUserIsNotGrantedCreateReport() {
         doThrow(new NoAuthorizationException("Not authorised"))
                 .when(authenticatedUser)

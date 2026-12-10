@@ -121,7 +121,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Stores an uploaded design in the authenticated tenant's own directory")
+    @DisplayName("UPL-01: Stores an uploaded design in the authenticated tenant's own directory")
     void storesDesignInTheTenantDirectory() throws IOException {
         String fileName = "WEB1200 Stored.rptdesign";
 
@@ -142,7 +142,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Each tenant gets its own copy and cannot reach the other's")
+    @DisplayName("TEN-02: Each tenant gets its own copy and cannot reach the other's")
     void tenantsAreIsolated() throws IOException {
         String fileName = "WEB1200 Isolation.rptdesign";
         String defaultDesign = DESIGN_XML.replace("<body/>", "<body><!--default--></body>");
@@ -159,7 +159,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("A tenant cannot write into another tenant's directory by naming it")
+    @DisplayName("UPL-07: A tenant cannot write into another tenant's directory by naming it")
     void cannotEscapeIntoAnotherTenantsDirectory() throws IOException {
         String victim = "WEB1200 Victim.rptdesign";
         upload(DEFAULT_TENANT, victim, DESIGN_XML).then().statusCode(200);
@@ -177,7 +177,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("Re-uploading the same name replaces the design and reports it")
+    @DisplayName("UPL-02: Re-uploading the same name replaces the design and reports it")
     void overwritesAnExistingDesign() throws IOException {
         String fileName = "WEB1200 Overwrite.rptdesign";
         String replacement = DESIGN_XML.replace("<body/>", "<body><!--v2--></body>");
@@ -193,7 +193,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("A rejected upload leaves the design already installed intact")
+    @DisplayName("UPL-09: A rejected upload leaves the design already installed intact")
     void rejectedUploadDoesNotTruncateTheExistingDesign() throws IOException {
         String fileName = "WEB1200 Intact.rptdesign";
         upload(DEFAULT_TENANT, fileName, DESIGN_XML).then().statusCode(200);
@@ -210,7 +210,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
 
     @ParameterizedTest(name = "rejects {0}")
     @ValueSource(strings = {"report.pdf", "report.xml", "report.txt", "report.zip", "report.json", "report.prpt"})
-    @DisplayName("Only .rptdesign is accepted")
+    @DisplayName("UPL-05: Only .rptdesign is accepted")
     void rejectsOtherExtensions(String fileName) {
         upload(DEFAULT_TENANT, fileName, DESIGN_XML).then().statusCode(400);
         assertFalse(Files.exists(tenantReportsDir(DEFAULT_TENANT).resolve(fileName)));
@@ -225,13 +225,13 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
                 "nested\\escaped.rptdesign",
                 "/etc/escaped.rptdesign"
             })
-    @DisplayName("A file name carrying a path is refused")
+    @DisplayName("UPL-07: A file name carrying a path is refused")
     void rejectsPathTraversal(String fileName) {
         upload(DEFAULT_TENANT, fileName, DESIGN_XML).then().statusCode(400);
     }
 
     @Test
-    @DisplayName("Content that is not a BIRT design is refused")
+    @DisplayName("UPL-09: Content that is not a BIRT design is refused")
     void rejectsContentThatIsNotADesign() {
         upload(DEFAULT_TENANT, "WEB1200 NotXml.rptdesign", "%PDF-1.7 binary junk")
                 .then()
@@ -251,7 +251,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("A design declaring a doctype is refused rather than resolved")
+    @DisplayName("UPL-08: A design declaring a doctype is refused rather than resolved")
     void rejectsExternalEntities() {
         String xxe = "<?xml version=\"1.0\"?><!DOCTYPE report [<!ENTITY x SYSTEM \"file:///etc/passwd\">]>"
                 + "<report xmlns=\"http://www.eclipse.org/birt/2005/design\"><body>&x;</body></report>";
@@ -260,13 +260,13 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("An empty design is refused")
+    @DisplayName("UPL-10: An empty design is refused")
     void rejectsAnEmptyDesign() {
         upload(DEFAULT_TENANT, "WEB1200 Empty.rptdesign", "").then().statusCode(400);
     }
 
     @Test
-    @DisplayName("A design over the size limit is refused")
+    @DisplayName("UPL-06: A design over the size limit is refused")
     void rejectsAnOversizedDesign() {
         String oversized = "<report>" + "x".repeat(5 * 1024 * 1024) + "</report>";
 
@@ -275,7 +275,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("CREATE_REPORT is enough to install a design")
+    @DisplayName("UPL-04: CREATE_REPORT is enough to install a design")
     void createReportPermissionIsAccepted() {
         upload(
                         DEFAULT_TENANT,
@@ -287,7 +287,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("ALL_FUNCTIONS is enough to install a design")
+    @DisplayName("UPL-04: ALL_FUNCTIONS is enough to install a design")
     void superUserIsAccepted() {
         upload(DEFAULT_TENANT, "WEB1200 BySuperUser.rptdesign", DESIGN_XML)
                 .then()
@@ -295,7 +295,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("ALL_FUNCTIONS_READ is not enough, and nothing is written")
+    @DisplayName("UPL-04: ALL_FUNCTIONS_READ is not enough, and nothing is written")
     void readOnlyUserIsRefused() {
         String fileName = "WEB1200 ByReader.rptdesign";
 
@@ -309,7 +309,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("An unauthenticated request is refused")
+    @DisplayName("SEC-01: An unauthenticated request is refused")
     void unauthenticatedRequestIsRefused() {
         given().spec(spec(DEFAULT_TENANT, basicAuth("mifos", "wrong-password")))
                 .multiPart("file", "WEB1200 NoAuth.rptdesign", DESIGN_XML.getBytes(StandardCharsets.UTF_8))
@@ -328,7 +328,7 @@ class BirtReportUploadIntegrationTest extends BirtIntegrationTestBase {
      * looks first, so a run that still succeeds is rendering the uploaded bytes.
      */
     @Test
-    @DisplayName("A design installed through the API is what the engine renders")
+    @DisplayName("UPL-03: A design installed through the API is what the engine renders")
     void uploadedDesignIsRenderedByTheEngine() throws IOException {
         byte[] shipped = Files.readAllBytes(REPORTS_DIR.resolve("Active_Loans_Details.rptdesign"));
 

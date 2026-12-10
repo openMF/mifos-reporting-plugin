@@ -109,7 +109,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should hand out a connection the database will not accept writes on")
+    @DisplayName("RO-01: Should hand out a connection the database will not accept writes on")
     void shouldRestrictTheConnection() throws Exception {
         when(tenantConnection.getReadOnlySchemaUsername()).thenReturn("");
 
@@ -126,7 +126,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should open the read-only transaction explicitly on MySQL/MariaDB")
+    @DisplayName("RO-01: Should open the read-only transaction explicitly on MySQL/MariaDB")
     void shouldStartReadOnlyTransactionExplicitlyOnMariaDb() throws Exception {
         when(tenantConnection.getReadOnlySchemaUsername()).thenReturn("");
         when(connection.getMetaData().getURL()).thenReturn("jdbc:mariadb://localhost:3306/fineract_tenant");
@@ -170,7 +170,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should run reports through a pool for the tenant's read-only principal")
+    @DisplayName("RO-02: Should run reports through a pool for the tenant's read-only principal")
     void shouldUseReadOnlyPrincipalWhenConfigured() throws Exception {
         final HikariDataSource pool = mock(HikariDataSource.class);
         when(pool.getConnection()).thenReturn(connection);
@@ -307,7 +307,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should fall back to the tenant pool when no read-only principal is configured")
+    @DisplayName("RO-02: Should fall back to the tenant pool when no read-only principal is configured")
     void shouldFallBackToTenantPoolWhenNoReadOnlyPrincipal() throws Exception {
         when(tenantConnection.getReadOnlySchemaUsername()).thenReturn("");
 
@@ -345,7 +345,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should ignore BIRT's attempts to lift the restriction or close the connection")
+    @DisplayName("RO-01: Should ignore BIRT's attempts to lift the restriction or close the connection")
     void shouldIgnoreBirtLiftingTheRestriction() throws Exception {
         final Connection guarded = factory.guard(connection);
 
@@ -361,7 +361,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should refuse the SQL a report would use to leave the read-only transaction")
+    @DisplayName("RO-01: Should refuse the SQL a report would use to leave the read-only transaction")
     void shouldRefuseTransactionControl() {
         final Connection guarded = factory.guard(connection);
 
@@ -375,7 +375,7 @@ class BirtReadOnlyConnectionFactoryTest {
     }
 
     @Test
-    @DisplayName("Should refuse a stored procedure call outright")
+    @DisplayName("RO-01: Should refuse a stored procedure call outright")
     void shouldRefuseStoredProcedureCalls() {
         final Connection guarded = factory.guard(connection);
 

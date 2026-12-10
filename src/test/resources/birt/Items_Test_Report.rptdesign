@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Test-only design for the component integration tests: one JDBC data set over the test_item table
+  and one table that shows it. The connection is passed in by the test, so the URL below is never
+  used. The query is written in MySQL syntax on purpose (backticks, IFNULL, a single-quoted alias)
+  so the same design exercises BirtSqlDialectInterpolator against a real PostgreSQL.
+-->
+<report xmlns="http://www.eclipse.org/birt/2005/design" version="3.2.23" id="1">
+    <property name="layoutPreference">auto layout</property>
+    <data-sources>
+        <oda-data-source extensionID="org.eclipse.birt.report.data.oda.jdbc" name="Data Source" id="2">
+            <property name="odaDriverClass">org.postgresql.Driver</property>
+            <property name="odaURL">jdbc:postgresql://127.0.0.1:5432/unused</property>
+            <property name="odaUser">unused</property>
+        </oda-data-source>
+    </data-sources>
+    <data-sets>
+        <oda-data-set extensionID="org.eclipse.birt.report.data.oda.jdbc.JdbcSelectDataSet" name="ItemDS" id="3">
+            <property name="dataSource">Data Source</property>
+            <list-property name="resultSet">
+                <structure>
+                    <property name="position">1</property>
+                    <property name="name">id</property>
+                    <property name="dataType">integer</property>
+                </structure>
+                <structure>
+                    <property name="position">2</property>
+                    <property name="name">Item Name</property>
+                    <property name="dataType">string</property>
+                </structure>
+                <structure>
+                    <property name="position">3</property>
+                    <property name="name">amount</property>
+                    <property name="dataType">decimal</property>
+                </structure>
+            </list-property>
+            <xml-property name="queryText"><![CDATA[SELECT `id`, name AS 'Item Name', IFNULL(amount, 0) AS amount FROM test_item ORDER BY id]]></xml-property>
+        </oda-data-set>
+    </data-sets>
+    <body>
+        <table id="4">
+            <property name="dataSet">ItemDS</property>
+            <list-property name="boundDataColumns">
+                <structure>
+                    <property name="name">id</property>
+                    <expression name="expression" type="javascript">dataSetRow["id"]</expression>
+                    <property name="dataType">integer</property>
+                </structure>
+                <structure>
+                    <property name="name">Item Name</property>
+                    <expression name="expression" type="javascript">dataSetRow["Item Name"]</expression>
+                    <property name="dataType">string</property>
+                </structure>
+                <structure>
+                    <property name="name">amount</property>
+                    <expression name="expression" type="javascript">dataSetRow["amount"]</expression>
+                    <property name="dataType">decimal</property>
+                </structure>
+            </list-property>
+            <column id="5"/>
+            <column id="6"/>
+            <column id="7"/>
+            <header>
+                <row id="8">
+                    <cell id="9"><label id="10"><text-property name="text">ID</text-property></label></cell>
+                    <cell id="11"><label id="12"><text-property name="text">Item Name</text-property></label></cell>
+                    <cell id="13"><label id="14"><text-property name="text">Amount</text-property></label></cell>
+                </row>
+            </header>
+            <detail>
+                <row id="15">
+                    <cell id="16"><data id="17"><property name="resultSetColumn">id</property></data></cell>
+                    <cell id="18"><data id="19"><property name="resultSetColumn">Item Name</property></data></cell>
+                    <cell id="20"><data id="21"><property name="resultSetColumn">amount</property></data></cell>
+                </row>
+            </detail>
+        </table>
+    </body>
+</report>

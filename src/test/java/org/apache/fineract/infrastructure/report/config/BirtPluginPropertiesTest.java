@@ -27,7 +27,7 @@ class BirtPluginPropertiesTest {
     }
 
     @Test
-    @DisplayName("Should refuse a pool that cannot hold a connection")
+    @DisplayName("RO-04: Should refuse a pool that cannot hold a connection")
     void shouldRefuseAPoolSizeBelowOne() {
         final BirtPluginProperties properties = new BirtPluginProperties();
         properties.setReadOnlyPoolMaxSize(0);
@@ -50,7 +50,7 @@ class BirtPluginPropertiesTest {
 
     /** Hikari reads 0 as "wait forever" for a connection timeout, but refuses it as a validation one. */
     @Test
-    @DisplayName("Should refuse a timeout below Hikari's floor, zero included")
+    @DisplayName("RO-04: Should refuse a timeout below Hikari's floor, zero included")
     void shouldRefuseATimeoutBelowTheFloor() {
         final BirtPluginProperties properties = new BirtPluginProperties();
         properties.setReadOnlyConnectionTimeoutMillis(249L);

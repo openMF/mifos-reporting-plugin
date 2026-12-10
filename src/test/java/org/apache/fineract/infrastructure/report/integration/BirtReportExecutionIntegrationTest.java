@@ -52,7 +52,7 @@ public class BirtReportExecutionIntegrationTest extends BirtIntegrationTestBase 
         "XLS, application/vnd.ms-excel",
         "XLSX, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     })
-    @DisplayName("Should successfully stream Integration Test Report in all formats")
+    @DisplayName("FMT-01…FMT-06: Should successfully stream Integration Test Report in all formats")
     void shouldStreamReportInAllFormatsSuccessfully(String outputType, String expectedContentType) {
 
         // Testcontainers maps Fineract's internal 8443 port to a random available host port

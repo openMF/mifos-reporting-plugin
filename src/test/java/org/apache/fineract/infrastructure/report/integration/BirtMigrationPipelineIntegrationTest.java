@@ -81,7 +81,7 @@ public class BirtMigrationPipelineIntegrationTest extends BirtIntegrationTestBas
 
     @ParameterizedTest(name = "[{index}] Validating Report: {0}")
     @MethodSource("provideMigratedReports")
-    @DisplayName("Should successfully execute migrated report via REST API")
+    @DisplayName("MIG-03: Should successfully execute migrated report via REST API")
     void shouldExecuteMigratedReportSuccessfully(String reportName) {
         LOG.info("Triggering E2E validation for migrated report: {}", reportName);
 

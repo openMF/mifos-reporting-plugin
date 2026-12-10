@@ -147,7 +147,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
     }
 
     @Test
-    @DisplayName("The connection opened for BIRT lets the database reject every write")
+    @DisplayName("RO-01: The connection opened for BIRT lets the database reject every write")
     void readOnlyConnectionRejectsWrites() {
         assertRejected("INSERT INTO probe VALUES (99, 'injected')", "cannot execute INSERT in a read-only transaction");
         assertRejected("UPDATE probe SET note = 'tampered' WHERE id = 1", "cannot execute UPDATE");
@@ -162,7 +162,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
      * transaction has taken its snapshot.
      */
     @Test
-    @DisplayName("SQL inside the report cannot lift the read-only state")
+    @DisplayName("RO-01: SQL inside the report cannot lift the read-only state")
     void readOnlyStateCannotBeLiftedBySql() {
         assertRejected("SET TRANSACTION READ WRITE", "must be set before any query");
         assertRejected("SELECT 1; INSERT INTO probe VALUES (98, 'stacked')", "cannot execute INSERT");
@@ -170,7 +170,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
 
     /** A report that commits, or changes the session default, still gets a read-only transaction. */
     @Test
-    @DisplayName("Ending the transaction from SQL does not buy write access")
+    @DisplayName("RO-01: Ending the transaction from SQL does not buy write access")
     void readOnlyStateSurvivesCommit() throws SQLException {
         try (Connection connection = openReadOnlyConnection()) {
             execute(connection, "SET default_transaction_read_only = off");
@@ -210,7 +210,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
      * outright for a principal that was never granted the write.
      */
     @Test
-    @DisplayName("A SELECT-only principal refuses the escape the read-only transaction cannot")
+    @DisplayName("RO-01: A SELECT-only principal refuses the escape the read-only transaction cannot")
     void selectOnlyPrincipalRefusesTheEscape() throws SQLException {
         final int rowsBefore = rowCount();
 
@@ -225,7 +225,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
     }
 
     @Test
-    @DisplayName("A SELECT-only principal still serves the report's reads")
+    @DisplayName("RO-02: A SELECT-only principal still serves the report's reads")
     void selectOnlyPrincipalStillReads() throws SQLException {
         try (Connection connection =
                         DriverManager.getConnection(POSTGRES.getJdbcUrl(), READ_ONLY_USER, READ_ONLY_USER);
@@ -272,7 +272,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
      * wants the guarantee — a {@code SELECT}-only principal both stay.
      */
     @Test
-    @DisplayName("The connection BIRT is handed refuses the escape")
+    @DisplayName("RO-01: The connection BIRT is handed refuses the escape")
     void guardedConnectionRefusesTheEscape() throws SQLException {
         final int rowsBefore = rowCount();
 
@@ -305,7 +305,7 @@ public class BirtConnectionReadOnlyIntegrationTest {
      * still refused at the end of the walk.
      */
     @Test
-    @DisplayName("The escape is refused from objects reached through the guarded connection")
+    @DisplayName("RO-01: The escape is refused from objects reached through the guarded connection")
     void guardedConnectionRefusesTheEscapeReachedThroughItsOwnObjects() throws SQLException {
         final int rowsBefore = rowCount();
 

@@ -119,7 +119,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should throw PlatformDataIntegrityException when report not found")
+    @DisplayName("PRM-12: Should throw PlatformDataIntegrityException when report not found")
     void shouldThrowExceptionWhenReportNotFound() {
         PlatformDataIntegrityException ex =
                 assertThrows(PlatformDataIntegrityException.class, () -> reportLoader.loadReport("missing", null));
@@ -128,7 +128,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should prefer locale-specific report first")
+    @DisplayName("LOC-02: Should prefer locale-specific report first")
     void shouldTryLocaleSpecificReportFirst() throws Exception {
         Path esReport = reportsDir.resolve("sample_es.rptdesign");
         Files.writeString(esReport, "<?xml version=\"1.0\"?><report lang=\"es\"></report>");
@@ -138,7 +138,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should prefer the tenant's own design over the shared one")
+    @DisplayName("TEN-03: Should prefer the tenant's own design over the shared one")
     void shouldPreferTenantDesignOverSharedDesign() throws Exception {
         Files.writeString(reportsDir.resolve("sample.rptdesign"), "<report>shared</report>");
         Path tenantDir = Files.createDirectories(reportsDir.resolve(TENANT));
@@ -158,7 +158,7 @@ class BirtReportLoaderTest {
      * it, and the assertion would pass while testing nothing.
      */
     @Test
-    @DisplayName("Should refuse a report name that climbs out of the reports directory")
+    @DisplayName("SAFE-03: Should refuse a report name that climbs out of the reports directory")
     void shouldRefuseReportNameEscapingTheReportsDirectory() throws Exception {
         Path escaped = outsideDir.resolve("escaped.rptdesign");
         Files.writeString(escaped, "<?xml version=\"1.0\"?><report></report>");
@@ -179,7 +179,7 @@ class BirtReportLoaderTest {
      * it stays inside the shared base directory, which containment alone would allow.
      */
     @Test
-    @DisplayName("Should refuse a nested report name that names another tenant's directory")
+    @DisplayName("SAFE-03: Should refuse a nested report name that names another tenant's directory")
     void shouldRefuseNestedReportNameNamingAnotherTenant() throws Exception {
         Path otherTenantDir = Files.createDirectories(reportsDir.resolve("tenantB"));
         Path otherDesign = otherTenantDir.resolve("Private.rptdesign");
@@ -194,7 +194,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should reject an absolute report name")
+    @DisplayName("SAFE-03: Should reject an absolute report name")
     void shouldRejectAbsoluteReportName() throws Exception {
         Path outside = outsideDir.resolve("absolute.rptdesign");
         Files.writeString(outside, "<?xml version=\"1.0\"?><report></report>");
@@ -213,7 +213,7 @@ class BirtReportLoaderTest {
      * resolves to wherever it points, and only following it shows that.
      */
     @Test
-    @DisplayName("Should reject a report that is a symlink out of the reports directory")
+    @DisplayName("SAFE-03: Should reject a report that is a symlink out of the reports directory")
     void shouldRejectSymlinkEscapingTheReportsDirectory() throws Exception {
         Path outside = outsideDir.resolve("linked.rptdesign");
         Files.writeString(outside, "<?xml version=\"1.0\"?><report></report>");
@@ -239,7 +239,7 @@ class BirtReportLoaderTest {
     @Test
     @DisplayName("Should reject a configured reports directory that is not a path")
     void shouldRejectAConfiguredReportsDirectoryThatIsNotAPath() {
-        when(birtProperties.getReportsPath()).thenReturn("not a path");
+        when(birtProperties.getReportsPath()).thenReturn("not\u0000a\u0000path");
         PlatformDataIntegrityException ex =
                 assertThrows(PlatformDataIntegrityException.class, () -> reportLoader.loadReport("sample", null));
 
@@ -247,7 +247,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should not disclose the server filesystem path when a report is missing")
+    @DisplayName("PRM-12: Should not disclose the server filesystem path when a report is missing")
     void shouldNotLeakFilesystemPathWhenReportIsMissing() {
         PlatformDataIntegrityException ex =
                 assertThrows(PlatformDataIntegrityException.class, () -> reportLoader.loadReport("missing", null));
@@ -257,7 +257,7 @@ class BirtReportLoaderTest {
     }
 
     @Test
-    @DisplayName("Should key the design cache by tenant so one tenant cannot serve another's design")
+    @DisplayName("TEN-06: Should key the design cache by tenant so one tenant cannot serve another's design")
     void shouldKeyCacheByTenant() {
         String tenantAKey = reportLoader.buildCacheKey("sample", null);
 
@@ -274,7 +274,7 @@ class BirtReportLoaderTest {
      * cache would hand one tenant the design compiled for another.
      */
     @Test
-    @DisplayName("Should not collide when tenant and report names contain the key separator")
+    @DisplayName("TEN-06: Should not collide when tenant and report names contain the key separator")
     void shouldNotCollideOnUnderscoresInTenantAndReportNames() {
         ThreadLocalContextUtil.setTenant(
                 FineractPlatformTenant.builder().tenantIdentifier("a").build());
