@@ -60,7 +60,8 @@ class BirtReportAssemblerTest {
     }
 
     @Test
-    @DisplayName("Should assemble datasets with distinct and repeated positional parameters and native integer mapping")
+    @DisplayName(
+            "MIG-05: Should assemble datasets with distinct and repeated positional parameters and native integer mapping")
     void shouldAssembleDataSets() throws Exception {
         setupComplexDatasetFixture();
         Node datasetNode = getNode("/report/data-sets/oda-data-set[@name='MainDS']");

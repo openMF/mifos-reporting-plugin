@@ -34,7 +34,7 @@ class PentahoPrptParserTest {
     private PentahoPrptParser parser;
 
     @Test
-    @DisplayName("Should successfully parse Pentaho datasets, parameters, and recursive subreports")
+    @DisplayName("MIG-05: Should successfully parse Pentaho datasets, parameters, and recursive subreports")
     void shouldParsePentahoReportModelSuccessfully() throws Exception {
         Map<String, String> mockArchive = new HashMap<>();
 

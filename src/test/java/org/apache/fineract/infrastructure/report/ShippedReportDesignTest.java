@@ -69,7 +69,7 @@ class ShippedReportDesignTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("shippedReportsWithQueries")
-    @DisplayName("build every query from bound parameters, never string interpolation")
+    @DisplayName("PRM-10: build every query from bound parameters, never string interpolation")
     void queriesAreParameterised(Path report) {
         final String design = read(report);
 
@@ -96,7 +96,7 @@ class ShippedReportDesignTest {
     }
 
     @Test
-    @DisplayName("Active_Loans_Details scopes its result set to the caller's office hierarchy")
+    @DisplayName("SEC-06: Active_Loans_Details scopes its result set to the caller's office hierarchy")
     void activeLoansDetailsBindsTheUserHierarchy() {
         final String design = read(REPORTS_DIRECTORY.resolve("Active_Loans_Details.rptdesign"));
 
