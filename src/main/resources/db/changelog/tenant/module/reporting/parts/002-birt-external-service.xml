@@ -16,22 +16,12 @@
         </insert>
     </changeSet>
 
-    <!-- 2. Register the default reports directory property if missing -->
-    <changeSet author="fineract" id="reporting-004-external-service-birt-reports-dir">
-        <preConditions onFail="MARK_RAN">
-            <tableExists tableName="c_external_service"/>
-            <tableExists tableName="c_external_service_properties"/>
-            <sqlCheck expectedResult="0">
-                SELECT COUNT(*) FROM c_external_service_properties p
-                JOIN c_external_service s ON p.external_service_id = s.id
-                WHERE s.name = 'BIRT' AND p.name = 'reports_dir'
-            </sqlCheck>
-        </preConditions>
-        <insert tableName="c_external_service_properties">
-            <column name="external_service_id" valueComputed="(SELECT id FROM c_external_service WHERE name = 'BIRT')"/>
-            <column name="name" value="reports_dir"/>
-            <column name="value" value="/app/birt/reports"/>
-        </insert>
-    </changeSet>
+    <!--
+      No reports_dir is registered here. The plugin reads reports_dir before mifos.birt.reports-path /
+      MIFOS_BIRT_REPORTS_PATH, so a default written by the migration would hide the configured path on
+      every tenant. reports_dir is for a tenant an administrator points somewhere else on purpose.
+      The changeset that used to write it (reporting-004-external-service-birt-reports-dir) was removed,
+      so installations where it already ran keep their row; see the README to drop it.
+    -->
 
 </databaseChangeLog>
