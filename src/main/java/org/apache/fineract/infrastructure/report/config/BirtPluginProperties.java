@@ -37,6 +37,8 @@ public class BirtPluginProperties {
     private int readOnlyPoolMaxSize = 5;
     // How long a report waits for one of them before failing
     private long readOnlyConnectionTimeoutMillis = 10_000L;
+    // Extra Liquibase contexts for the plugin's migrations, such as "test" for the integration tests
+    private String liquibaseContexts;
     // Largest report held in memory for a report mailing job, in line with common attachment limits
     private long bufferedReportMaxSizeBytes = 25L * 1024 * 1024;
 
