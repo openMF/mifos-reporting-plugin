@@ -361,11 +361,14 @@ Test the Mifos® reports execution using the following `curl` example or through
 *Ensure your configured Fineract API credentials are set in your environment variables (`FINERACT_USERNAME` and `FINERACT_PASSWORD`), or replace them directly in the command below.*
 
 ```bash
-curl --location --request GET \
-'https://localhost:8443/fineract-provider/api/v1/runreports/Active%20Loans%20-%20Details?tenantIdentifier=default&locale=en&dateFormat=dd%20MMMM%20yyyy&R_startDate=01%20January%202022&R_endDate=02%20January%202023&R_officeId=1&output-type=PDF&R_loanOfficerId=-1' \
+curl --location --insecure --fail-with-body --request GET \
+'https://localhost:8443/fineract-provider/api/v1/runreports/Active_Loans_Details?output-type=PDF&locale=en&R_branch=1&R_loanOfficer=-1&R_currencyId=-1&R_fundId=-1&R_loanProductId=-1&R_loanPurposeId=-1' \
 --header 'Fineract-Platform-TenantId: default' \
---user "$FINERACT_USERNAME:$FINERACT_PASSWORD"
+--user "$FINERACT_USERNAME:$FINERACT_PASSWORD" \
+--output active-loans.pdf
 ```
+
+`R_branch` is the id of the office to report on, including its sub-offices; `-1` in the other parameters means all of them. `--insecure` accepts Apache Fineract®'s self-signed certificate. With `--fail-with-body` a failed request makes curl exit with an error, and `active-loans.pdf` then holds Apache Fineract®'s error message rather than a report.
 
 Using environment variables for the credentials avoids hardcoding authentication details directly into the command.
 
