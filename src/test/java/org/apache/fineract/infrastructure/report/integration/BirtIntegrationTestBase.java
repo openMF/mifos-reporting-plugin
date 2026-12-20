@@ -13,6 +13,8 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.TestInstance;
@@ -166,7 +168,9 @@ public abstract class BirtIntegrationTestBase {
                 .withEnv("FINERACT_SERVER_PORT", "8443")
                 // 1. Tell the plugin where to look for reports
                 .withEnv("MIFOS_BIRT_REPORTS_PATH", REPORTS_DIR_IN_CONTAINER)
-                .withEnv("MIFOS_BIRT_FONTS_PATH", "/app/birt/fonts");
+                .withEnv("MIFOS_BIRT_FONTS_PATH", "/app/birt/fonts")
+                // Registers Integration_Test_Report, which a normal start leaves out
+                .withEnv("MIFOS_BIRT_LIQUIBASE_CONTEXTS", "test");
 
         fineract.withCopyFileToContainer(MountableFile.forHostPath("birt/fonts"), "/app/birt/fonts");
 
@@ -174,7 +178,8 @@ public abstract class BirtIntegrationTestBase {
         fineract.withCopyFileToContainer(MountableFile.forHostPath("target/test-runtime/libs"), "/app/birt/libs");
 
         // 3. Copy the plugin jar cleanly into the root of /app/birt with a safe fallback path
-        String pluginJarPath = System.getProperty("birt.plugin.jar", "target/birt-plugin-1.15.0-SNAPSHOT.jar");
+        String pluginJarPath = Optional.ofNullable(System.getProperty("birt.plugin.jar"))
+                .orElseGet(BirtIntegrationTestBase::builtPluginJar);
         fineract.withCopyFileToContainer(MountableFile.forHostPath(pluginJarPath), "/app/birt/birt-plugin.jar");
 
         // 4. Mount the staged reports directory, writable so designs can be installed into it
@@ -273,6 +278,34 @@ public abstract class BirtIntegrationTestBase {
         if (!FINERACT.isRunning()) {
             throw new IllegalStateException("Fineract container not running");
         }
+    }
+
+    /**
+     * The plugin jar Maven built, whatever the version in the pom, for runs without the {@code
+     * birt.plugin.jar} property, such as from an IDE.
+     */
+    private static String builtPluginJar() {
+        final List<String> jars;
+        try (Stream<Path> files = Files.list(Paths.get("target"))) {
+            jars = files.filter(file -> {
+                        final String name = file.getFileName().toString();
+                        return name.startsWith("birt-plugin-")
+                                && name.endsWith(".jar")
+                                && !name.endsWith("-sources.jar")
+                                && !name.endsWith("-javadoc.jar");
+                    })
+                    .map(Path::toString)
+                    .sorted()
+                    .toList();
+        } catch (IOException e) {
+            throw new IllegalStateException("No target directory; run mvn package first", e);
+        }
+        // Jars of two versions would leave the choice to the order of the directory listing
+        if (jars.size() != 1) {
+            throw new IllegalStateException("Expected one plugin jar in target but found " + jars
+                    + "; run mvn clean package or set -Dbirt.plugin.jar");
+        }
+        return jars.get(0);
     }
 
     protected static int getFineractPort() {
