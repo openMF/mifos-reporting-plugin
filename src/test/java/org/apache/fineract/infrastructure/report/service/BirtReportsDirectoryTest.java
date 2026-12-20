@@ -32,6 +32,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 @ExtendWith(MockitoExtension.class)
@@ -159,6 +160,15 @@ class BirtReportsDirectoryTest {
         when(jdbcTemplate.queryForObject(anyString(), eq(String.class))).thenReturn(configured.toString());
 
         assertEquals(configured, reportsDirectory.base());
+    }
+
+    @Test
+    @DisplayName("Without a reports_dir the base directory is the configured path")
+    void baseDirectoryFallsBackToTheConfiguredPath() throws Exception {
+        when(jdbcTemplate.queryForObject(anyString(), eq(String.class)))
+                .thenThrow(new EmptyResultDataAccessException(1));
+
+        assertEquals(baseDir.toAbsolutePath().normalize(), reportsDirectory.base());
     }
 
     @Test

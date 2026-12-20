@@ -51,7 +51,11 @@ public abstract class BirtIntegrationTestBase {
     protected static final Path REPORTS_DIR =
             Paths.get("target", "it-birt-reports").toAbsolutePath();
 
-    private static final String REPORTS_DIR_IN_CONTAINER = "/app/birt/reports";
+    /**
+     * Not the {@code /app/birt/reports} the Docker setup uses, so the reports the tests run can only
+     * be found through {@code MIFOS_BIRT_REPORTS_PATH}, as on a fresh installation outside Docker.
+     */
+    protected static final String REPORTS_DIR_IN_CONTAINER = "/opt/mifos/birt-reports";
 
     protected static final Network NETWORK = Network.newNetwork();
 
