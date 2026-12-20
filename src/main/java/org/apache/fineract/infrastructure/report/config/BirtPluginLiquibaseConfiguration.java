@@ -9,6 +9,7 @@ package org.apache.fineract.infrastructure.report.config;
 import java.util.List;
 import javax.sql.DataSource;
 import liquibase.integration.spring.SpringLiquibase;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
@@ -23,6 +24,16 @@ import org.springframework.context.annotation.DependsOn;
 public class BirtPluginLiquibaseConfiguration {
 
     private static final Logger LOG = LoggerFactory.getLogger(BirtPluginLiquibaseConfiguration.class);
+
+    /**
+     * Always passed to Liquibase. With no contexts at all Liquibase runs every changeset, including
+     * the ones marked {@code context="test"}; with any context it skips those unless they are asked
+     * for. Changesets without a context run either way.
+     */
+    static final String DEFAULT_CONTEXT = "reporting";
+
+    @Autowired
+    private BirtPluginProperties birtProperties;
 
     @Autowired
     private TenantDetailsService tenantDetailsService;
@@ -51,6 +62,7 @@ public class BirtPluginLiquibaseConfiguration {
 
                 // Ensure this matches the exact path of the plugin's master changelog
                 liquibase.setChangeLog("classpath:/db/changelog/tenant/module/reporting/module-changelog-master.xml");
+                liquibase.setContexts(liquibaseContexts(birtProperties.getLiquibaseContexts()));
                 liquibase.setShouldRun(true);
 
                 // 3. Execute the migration
@@ -74,5 +86,10 @@ public class BirtPluginLiquibaseConfiguration {
         LOG.info("*   Mifos X Reporting Plugin Migrations Completed    *");
         LOG.info("******************************************************");
         return "Mifos X Reporting Plugin Migrations Completed";
+    }
+
+    /** The plugin's own context, plus any configured with {@code mifos.birt.liquibase-contexts}. */
+    static String liquibaseContexts(final String extraContexts) {
+        return StringUtils.isBlank(extraContexts) ? DEFAULT_CONTEXT : DEFAULT_CONTEXT + "," + extraContexts.trim();
     }
 }
