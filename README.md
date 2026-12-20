@@ -14,9 +14,9 @@ To ensure multi-tenant isolation and zero-downtime customizations (such as custo
 
 The reporting engine determines the base report directory using the following hierarchy:
 
-1. **Database Configuration (`c_external_service`):** Configured per tenant in `c_external_service_properties` under the service name `BIRT` and property `reports_dir`.
-2. **Environment Variable / System Property:** Fallback to `MIFOS_BIRT_REPORTS_PATH` or `mifos.birt.reports-path`.
-3. **Default Path:** Fallback to `~/.mifosx/birtReports/`.
+1. **Database Configuration (`c_external_service`):** the `reports_dir` property of the `BIRT` service in `c_external_service_properties`, when a tenant has one. The plugin does not create it, so it only applies to a tenant you point somewhere else on purpose.
+2. **Environment Variable / System Property:** `MIFOS_BIRT_REPORTS_PATH` or `mifos.birt.reports-path`. This is the usual setting, and on a new installation it is the one that applies.
+3. **Default Path:** `~/.mifosx/birtReports/`, when neither of the above is set.
 
 ---
 
@@ -151,7 +151,7 @@ unzip mifos-birt-reports-default.zip -d /app/birt/reports/
 
 ### 3. Configure Database External Service (Optional)
 
-The plugin automatically registers the default path via Liquibase migration. To customize the path per tenant in the database:
+Without this step every tenant uses `MIFOS_BIRT_REPORTS_PATH`. A `reports_dir` set here takes priority over it for that tenant. To customize the path per tenant in the database:
 
 ```sql
 -- Ensure the BIRT service exists
@@ -163,6 +163,14 @@ WHERE NOT EXISTS (SELECT 1 FROM c_external_service WHERE name = 'BIRT');
 INSERT INTO c_external_service_properties (external_service_id, name, value)
 VALUES ((SELECT id FROM c_external_service WHERE name = 'BIRT'), 'reports_dir', '/app/birt/reports')
 ON CONFLICT (external_service_id, name) DO UPDATE SET value = EXCLUDED.value;
+```
+
+Earlier versions of the plugin wrote `reports_dir = /app/birt/reports` for every tenant on their first start, which hides `MIFOS_BIRT_REPORTS_PATH`. If you didn't set that row yourself, remove it so the variable applies:
+
+```sql
+DELETE FROM c_external_service_properties
+WHERE name = 'reports_dir'
+  AND external_service_id = (SELECT id FROM c_external_service WHERE name = 'BIRT');
 ```
 
 ### 4. Configure a Read-Only Report Principal (Recommended)
