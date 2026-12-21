@@ -28,7 +28,6 @@ jobs:
 
       - name: Build and Package
         # Compiles the code and packages the JAR artifacts.
-        # Tests are currently skipped (-DskipTests) as integration tests require
-        # a running Fineract backend instance (localhost:8443) which is not
-        # available in this standard runner environment.
+        # Tests are skipped here (-DskipTests): the Tests workflow (tests.yml)
+        # runs the unit and the integration tests.
         run: mvn -B clean package -U -DskipTests --file pom.xml
