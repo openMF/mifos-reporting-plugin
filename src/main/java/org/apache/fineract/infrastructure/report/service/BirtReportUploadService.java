@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.Locale;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import lombok.RequiredArgsConstructor;
@@ -103,8 +102,8 @@ public class BirtReportUploadService {
             throw validationError("filename.invalid", "A report file name may not contain a path: " + fileName);
         }
 
-        if (!fileName.toLowerCase(Locale.ROOT).endsWith(DESIGN_EXTENSION)
-                || fileName.length() == DESIGN_EXTENSION.length()) {
+        // BirtReportLoader appends ".rptdesign", so a case-sensitive disk never finds another spelling.
+        if (!fileName.endsWith(DESIGN_EXTENSION) || fileName.length() == DESIGN_EXTENSION.length()) {
             throw validationError(
                     "extension.invalid",
                     "Only Eclipse BIRT report designs (" + DESIGN_EXTENSION + ") may be uploaded, but got: "
