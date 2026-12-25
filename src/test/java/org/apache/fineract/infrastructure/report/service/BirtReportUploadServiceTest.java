@@ -149,7 +149,9 @@ class BirtReportUploadServiceTest {
                 "report.prpt",
                 "report",
                 ".rptdesign",
-                "report.rptdesign.exe"
+                "report.rptdesign.exe",
+                "report.RPTDESIGN",
+                "report.RptDesign"
             })
     @DisplayName("Only .rptdesign is accepted")
     void rejectsOtherExtensions(String fileName) {
